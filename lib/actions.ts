@@ -3,7 +3,7 @@
 import { auth } from "@/auth";
 import { parseServerActionResponse } from "@/lib/utils";
 import slugify from "slugify";
-import { writeClient } from "@/sanity/lib/write-client";
+import { dummyStartups } from "./dummy-data";
 
 export const createPitch = async (
   state: any,
@@ -24,27 +24,26 @@ export const createPitch = async (
 
   const slug = slugify(title as string, { lower: true, strict: true });
 
-  try {
-    const startup = {
-      title,
-      description,
-      category,
-      image: link,
-      slug: {
-        _type: slug,
-        current: slug,
-      },
+  try {    // In a real application, this would be a database operation
+    // For now, we'll just simulate success
+    const newStartup = {
+      id: Math.random().toString(36).substr(2, 9),
+      title: title as string,
+      description: description as string,
+      category: category as string,
+      image: link as string,
+      slug,
       author: {
-        _type: "reference",
-        _ref: session?.id,
+        id: session.id,
+        name: session.user?.name || "Anonymous",
+        image: session.user?.image || "https://picsum.photos/200/200"
       },
-      pitch,
+      _createdAt: new Date().toISOString(),
+      pitch
     };
 
-    const result = await writeClient.create({ _type: "startup", ...startup });
-
     return parseServerActionResponse({
-      ...result,
+      ...newStartup,
       error: "",
       status: "SUCCESS",
     });
@@ -56,4 +55,26 @@ export const createPitch = async (
       status: "ERROR",
     });
   }
+};
+
+export const getStartupById = (id: string) => {
+  return dummyStartups.find(startup => startup.id === id);
+};
+
+export const getStartupBySlug = (slug: string) => {
+  return dummyStartups.find(startup => startup.slug === slug);
+};
+
+export const getAllStartups = () => {
+  return dummyStartups;
+};
+
+export const getStartupsByAuthor = (authorId: string) => {
+  return dummyStartups.filter(startup => startup.author.id === authorId);
+};
+
+export const getStartupsByCategory = (category: string) => {
+  return dummyStartups.filter(startup => 
+    startup.category.toLowerCase() === category.toLowerCase()
+  );
 };

@@ -1,19 +1,19 @@
 import React from "react";
-import { client } from "@/sanity/lib/client";
-import { STARTUPS_BY_AUTHOR_QUERY } from "@/sanity/lib/queries";
-import StartupCard, { StartupTypeCard } from "@/components/StartupCard";
+import StartupCard from "@/components/StartupCard";
+import { dummyStartups, Startup } from "@/lib/dummy-data";
 
 const UserStartups = async ({ id }: { id: string }) => {
-  const startups = await client.fetch(STARTUPS_BY_AUTHOR_QUERY, { id });
+  // Filter startups by author id
+  const startups = dummyStartups.filter(startup => startup.author.id === id);
 
   return (
     <>
       {startups.length > 0 ? (
-        startups.map((startup: StartupTypeCard) => (
-          <StartupCard key={startup._id} post={startup} />
+        startups.map((startup: Startup) => (
+          <StartupCard key={startup.id} post={startup} />
         ))
       ) : (
-        <p className="no-result">No posts yet</p>
+        <p className="no-result">No startups yet</p>
       )}
     </>
   );
